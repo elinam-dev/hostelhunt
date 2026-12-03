@@ -6,6 +6,9 @@ import { AMENITIES, DEMO_HOSTELS } from "@/lib/demo-data";
 
 export const usingDemoData = !supabaseConfigured;
 
+// Postgres numeric columns arrive from PostgREST as strings ("6000.00").
+const toNum = (v: unknown) => (v == null ? null : Number(v));
+
 function toCard(h: HostelDetail): HostelCard {
   const prices = h.room_types.map((r) => r.price_per_year_ghs).filter((p): p is number => p != null);
   return {
@@ -67,7 +70,12 @@ export async function listHostels(f: Filters): Promise<HostelCard[]> {
   const { data, error } = await query;
   if (error) throw error;
   // Sorting is redone in JS so null prices / walk times always sink to the end.
-  return applyFilters((data ?? []) as HostelCard[], { ...f, q: undefined });
+  const cards = (data ?? []).map((c) => ({
+    ...c,
+    min_price_ghs: toNum(c.min_price_ghs),
+    max_price_ghs: toNum(c.max_price_ghs),
+  })) as HostelCard[];
+  return applyFilters(cards, { ...f, q: undefined });
 }
 
 export async function getHostel(slug: string): Promise<HostelDetail | null> {
@@ -99,7 +107,9 @@ export async function getHostel(slug: string): Promise<HostelDetail | null> {
   };
   return {
     ...rest,
-    room_types: [...room_types].sort((a, b) => a.occupancy - b.occupancy),
+    room_types: room_types
+      .map((r) => ({ ...r, price_per_year_ghs: toNum(r.price_per_year_ghs), price_per_sem_ghs: toNum(r.price_per_sem_ghs) }))
+      .sort((a, b) => a.occupancy - b.occupancy),
     amenities: hostel_amenities.map((x) => x.amenities),
     photos: [...hostel_photos].sort((a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order),
   };

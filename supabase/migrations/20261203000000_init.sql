@@ -353,3 +353,11 @@ create policy "hostel photos manager delete" on storage.objects for delete
     bucket_id = 'hostel-photos'
     and (public.is_admin() or public.manages_hostel(((storage.foldername(name))[1])::uuid))
   );
+
+-- ---------- Hardening (Supabase advisors) ----------
+alter function public.touch_updated_at() set search_path = public;
+revoke execute on function public.bump_hostel_updated() from public, anon, authenticated;
+revoke execute on function public.guard_hostel_admin_fields() from public, anon, authenticated;
+revoke execute on function public.guard_profile_role() from public, anon, authenticated;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.touch_updated_at() from public, anon, authenticated;

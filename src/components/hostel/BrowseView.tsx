@@ -49,11 +49,20 @@ export async function BrowseView({ searchParams, basePath }: { searchParams: SP;
           </ul>
         ) : (
           <div className="mt-6 rounded-[var(--radius-card)] bg-sand p-8 text-center">
+            {filtersToParams(filters).toString() === "" ? (
+              <>
+                <p className="text-lg font-bold">Hostels are being added</p>
+                <p className="mt-1 text-muted">We&apos;re visiting hostels around Miotso now. Check back soon.</p>
+              </>
+            ) : (
+              <>
             <p className="text-lg font-bold">No hostels match these filters</p>
             <p className="mt-1 text-muted">Try a higher price, a longer walk, or fewer must-haves.</p>
             <Link href={basePath} className="mt-4 inline-flex min-h-11 items-center rounded-full bg-ink px-5 font-medium text-paper">
               Clear all filters
             </Link>
+              </>
+            )}
           </div>
         )}
       </section>
