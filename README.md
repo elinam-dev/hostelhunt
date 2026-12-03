@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HostelHunt
 
-## Getting Started
+Hostel finder for Central University (Miotso) students. Next.js 16 + Supabase + Tailwind v4.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # leave Supabase empty to use demo listings
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Connect Supabase
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Create a Supabase project, copy the URL and anon key into `.env.local`.
+2. Run `supabase/migrations/20261203000000_init.sql`, then `supabase/seed.sql`, in the SQL editor
+   (or `npx supabase db push` with the CLI linked).
+3. Make yourself admin: `update profiles set role = 'admin' where id = '<your user id>';`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What's built
 
-## Learn More
+- Splash animation, logo, brand tokens, Space Grotesk (self-hosted)
+- Browse page (`/`, `/hostels`): search, gender chips, filters (price, room type, walk time, amenities, free rooms), sort, filters kept in the URL
+- Hostel page (`/hostels/[slug]`): photos, rooms and prices table, amenities, directions, Call / WhatsApp (pre-filled) / Share, similar hostels
+- Database: 10 tables, browse view, triggers, Row Level Security, photo storage bucket
+- `/manage/join` placeholder (manager sign-up is Step 6)
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Demo listings are made up and show only when Supabase is not configured.
