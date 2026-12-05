@@ -33,7 +33,12 @@ export function SavedList() {
 
   if (!hydrated) return <LogoLoader />;
 
-  if (!slugs.length) {
+  if (slugs.length && !cards) return <LogoLoader />;
+
+  // Un-hearting removes the card at once, without waiting for the refetch.
+  const shown = (cards ?? []).filter((c) => slugs.includes(c.slug));
+
+  if (!shown.length) {
     return (
       <div className="mt-6 rounded-[var(--radius-card)] bg-sand p-8 text-center">
         <Heart className="mx-auto h-8 w-8 text-red" aria-hidden="true" />
@@ -45,11 +50,6 @@ export function SavedList() {
       </div>
     );
   }
-
-  if (!cards) return <LogoLoader />;
-
-  // Un-hearting removes the card at once, without waiting for the refetch.
-  const shown = cards.filter((c) => slugs.includes(c.slug));
   const chosen = picked.filter((s) => shown.some((c) => c.slug === s));
 
   const pick = (slug: string) => {
