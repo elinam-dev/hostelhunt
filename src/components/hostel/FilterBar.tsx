@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { Amenity, Gender } from "@/types/db";
+import { Sheet } from "@/components/ui/Sheet";
 import { activeFilterCount, filtersToParams, type Filters, type SortKey } from "@/lib/filters";
 
 const GENDERS: { value: Gender | undefined; label: string }[] = [
@@ -12,26 +13,32 @@ const GENDERS: { value: Gender | undefined; label: string }[] = [
   { value: "male", label: "Male" },
   { value: "mixed", label: "Mixed" },
 ];
-const PRICES = [4000, 5000, 6000, 8000, 10000, 13000];
+const PRICES = [4000, 6000, 8000, 10000];
 const OCCUPANCIES = [1, 2, 3, 4];
 const WALKS = [5, 10, 20];
 
 const chip = (on: boolean) =>
-  `min-h-11 rounded-full border px-4 text-sm font-medium transition ${
+  // Tapped often, so only the colour changes, and fast.
+  `min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors duration-100 ${
     on ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink hover:border-ink"
   }`;
 
-export function FilterBar({ filters, amenities }: { filters: Filters; amenities: Amenity[] }) {
+export function FilterBar({ filters: current, amenities }: { filters: Filters; amenities: Amenity[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
+  // Chips light up the moment they're tapped, before the server answers.
+  const [filters, setShown] = useOptimistic(current);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Filters>(filters);
   const [q, setQ] = useState(filters.q ?? "");
 
   const go = (next: Filters) => {
     const qs = filtersToParams(next).toString();
-    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
+    startTransition(() => {
+      setShown(next);
+      router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    });
   };
 
   const count = activeFilterCount(filters);
@@ -91,21 +98,35 @@ export function FilterBar({ filters, amenities }: { filters: Filters; amenities:
         </label>
       </div>
 
-      {open && (
-        <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/40 sm:items-center" onClick={() => setOpen(false)}>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="filters-title"
-            className="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-3xl bg-paper sm:max-w-lg sm:rounded-3xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex-1 overflow-y-auto p-6">
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        labelledBy="filters-title"
+        footer={<>
+              <button
+                type="button"
+                className="min-h-12 flex-1 rounded-full border border-line font-medium hover:border-ink"
+                onClick={() => setDraft({ ...draft, maxPrice: undefined, occupancy: undefined, walk: undefined, amenities: [], available: false })}
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                className="min-h-12 flex-[2] rounded-full bg-red font-bold text-paper hover:bg-red-dark"
+                onClick={() => {
+                  setOpen(false);
+                  go(draft);
+                }}
+              >
+                Show hostels
+              </button>
+        </>}
+      >
             <div className="mb-4 flex items-center justify-between">
               <h2 id="filters-title" className="text-xl font-bold">
                 Filters
               </h2>
-              <button type="button" aria-label="Close filters" className="rounded-full p-2.5 hover:bg-sand" onClick={() => setOpen(false)}>
+              <button type="button" aria-label="Close filters" className="-mr-2 grid h-11 w-11 place-items-center rounded-full hover:bg-sand" onClick={() => setOpen(false)}>
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -186,30 +207,7 @@ export function FilterBar({ filters, amenities }: { filters: Filters; amenities:
               />
               <span className="font-medium">Only hostels with free rooms</span>
             </label>
-
-            </div>
-            <div className="flex gap-3 border-t border-line bg-paper p-4">
-              <button
-                type="button"
-                className="min-h-12 flex-1 rounded-full border border-line font-medium hover:border-ink"
-                onClick={() => setDraft({ ...draft, maxPrice: undefined, occupancy: undefined, walk: undefined, amenities: [], available: false })}
-              >
-                Clear
-              </button>
-              <button
-                type="button"
-                className="min-h-12 flex-[2] rounded-full bg-red font-bold text-paper hover:bg-red-dark"
-                onClick={() => {
-                  setOpen(false);
-                  go(draft);
-                }}
-              >
-                Show hostels
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      </Sheet>
     </div>
   );
 }

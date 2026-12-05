@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import "@fontsource-variable/space-grotesk";
 import Splash from "@/components/Splash";
+import { AccountMenu, ListLink, ManageLink } from "@/components/auth/AccountMenu";
 import { Logo } from "@/components/Logo";
 import "./globals.css";
 
@@ -44,15 +46,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Logo />
             </Link>
             <nav className="flex items-center gap-1 text-sm">
-              <Link href="/hostels" className="hidden rounded-full px-4 py-2.5 hover:bg-sand sm:inline-flex">
-                Hostels
-              </Link>
-              <Link
-                href="/manage/join"
-                className="whitespace-nowrap rounded-full border border-ink px-4 py-2.5 font-medium hover:bg-ink hover:text-paper"
-              >
-                List<span className="hidden sm:inline"> your</span> hostel
-              </Link>
+              <Suspense fallback={<span className="w-16" />}>
+                <AccountMenu />
+              </Suspense>
+              <Suspense fallback={<ListLink />}>
+                <ManageLink />
+              </Suspense>
             </nav>
           </div>
         </header>

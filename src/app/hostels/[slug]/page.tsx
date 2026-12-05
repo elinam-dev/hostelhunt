@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LogoLoader } from "@/components/LogoLoader";
 import { ArrowLeft, BadgeCheck, Check, Footprints, MapPin, Minus } from "lucide-react";
 import { getHostel, listSimilar, usingDemoData } from "@/lib/hostels";
 import { formatGhs, genderLabel, occupancyLabel, photoUrl, updatedLabel, walkLabel } from "@/lib/format";
@@ -31,7 +32,7 @@ const Yes = ({ on }: { on: boolean }) =>
 
 export default function HostelPage({ params }: PageProps<"/hostels/[slug]">) {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-6"><div className="aspect-[3/1] animate-pulse rounded-[var(--radius-card)] bg-sand" /></div>}>
+    <Suspense fallback={<LogoLoader />}>
       <HostelContent params={params} />
     </Suspense>
   );
@@ -62,7 +63,7 @@ async function HostelContent({ params }: { params: Promise<{ slug: string }> }) 
 
         {/* Gallery */}
         {hostel.photos.length ? (
-          <div className="no-scrollbar -mx-4 mt-2 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+          <div className="hh-wipe no-scrollbar -mx-4 mt-2 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
             {hostel.photos.map((p, i) => {
               const src = photoUrl(p.path);
               return src ? (
@@ -73,7 +74,7 @@ async function HostelContent({ params }: { params: Promise<{ slug: string }> }) 
             })}
           </div>
         ) : (
-          <div className="mt-2 flex aspect-[3/1] items-center justify-center rounded-[var(--radius-card)] bg-sand text-line">
+          <div className="hh-wipe mt-2 flex aspect-[3/1] items-center justify-center rounded-[var(--radius-card)] bg-sand text-line">
             <LogoMark className="h-20 w-auto opacity-60" />
             <span className="sr-only">No photos yet</span>
           </div>
@@ -92,7 +93,7 @@ async function HostelContent({ params }: { params: Promise<{ slug: string }> }) 
                 <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">Not yet claimed by manager</span>
               )}
             </div>
-            <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{hostel.name}</h1>
+            <h1 className="hh-wipe hh-wipe-2 mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{hostel.name}</h1>
             <ul className="mt-3 flex flex-col gap-1.5 text-muted">
               <li className="flex items-center gap-2">
                 <Footprints className="h-5 w-5" aria-hidden="true" /> {walkLabel(hostel.walk_minutes)} to the main gate
