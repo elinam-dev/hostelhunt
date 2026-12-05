@@ -79,6 +79,26 @@ export async function listHostels(f: Filters): Promise<HostelCard[]> {
   return applyFilters(cards, { ...f, q: undefined });
 }
 
+// Cards for the given slugs, in the same order. Slugs that aren't live are left out.
+export async function listHostelsBySlugs(slugs: string[]): Promise<HostelCard[]> {
+  const wanted = [...new Set(slugs)].slice(0, 100);
+  if (!wanted.length) return [];
+  let cards: HostelCard[];
+  if (!supabaseConfigured) {
+    cards = DEMO_HOSTELS.filter((h) => wanted.includes(h.slug)).map(toCard);
+  } else {
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("hostel_cards").select("*").in("slug", wanted);
+    if (error) throw error;
+    cards = (data ?? []).map((c) => ({
+      ...c,
+      min_price_ghs: toNum(c.min_price_ghs),
+      max_price_ghs: toNum(c.max_price_ghs),
+    })) as HostelCard[];
+  }
+  return wanted.flatMap((s) => cards.find((c) => c.slug === s) ?? []);
+}
+
 export async function getHostel(slug: string): Promise<HostelDetail | null> {
   if (!supabaseConfigured) {
     // Demo data is in memory, so tell Next the page is per-request (it shows "Updated X days ago").

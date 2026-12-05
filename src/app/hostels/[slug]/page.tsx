@@ -13,6 +13,7 @@ import { AmenityIcon } from "@/components/hostel/AmenityIcon";
 import { HostelCard } from "@/components/hostel/HostelCard";
 import { DemoBanner } from "@/components/DemoBanner";
 import { LogoMark } from "@/components/Logo";
+import { SaveButton } from "@/components/hostel/SaveButton";
 
 export async function generateMetadata({ params }: PageProps<"/hostels/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -93,7 +94,10 @@ async function HostelContent({ params }: { params: Promise<{ slug: string }> }) 
                 <span className="rounded-full border border-line px-2.5 py-1 text-xs text-muted">Not yet claimed by manager</span>
               )}
             </div>
-            <h1 className="hh-wipe hh-wipe-2 mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{hostel.name}</h1>
+            <div className="mt-3 flex items-start justify-between gap-3">
+              <h1 className="hh-wipe hh-wipe-2 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{hostel.name}</h1>
+              <SaveButton slug={hostel.slug} name={hostel.name} className="-mr-2 shrink-0 hover:bg-sand" />
+            </div>
             <ul className="mt-3 flex flex-col gap-1.5 text-muted">
               <li className="flex items-center gap-2">
                 <Footprints className="h-5 w-5" aria-hidden="true" /> {walkLabel(hostel.walk_minutes)} to the main gate

@@ -5,6 +5,7 @@ import "@fontsource-variable/space-grotesk";
 import Splash from "@/components/Splash";
 import { AccountMenu, ListLink, ManageLink } from "@/components/auth/AccountMenu";
 import { Logo } from "@/components/Logo";
+import { SavedLink } from "@/components/hostel/SaveButton";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -41,11 +42,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <Splash />
         <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-3 min-[380px]:px-4">
             <Link href="/" aria-label="HostelHunt home">
               <Logo />
             </Link>
-            <nav className="flex items-center gap-1 text-sm">
+            <nav className="flex items-center gap-0.5 text-sm sm:gap-1">
+              <SavedLink />
               <Suspense fallback={<span className="w-16" />}>
                 <AccountMenu />
               </Suspense>

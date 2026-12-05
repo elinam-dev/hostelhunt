@@ -15,9 +15,9 @@ export function LogoMark({ className = "h-8 w-auto" }: { className?: string }) {
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-end gap-2 text-ink ${className}`}>
+    <span className={`inline-flex items-end gap-1.5 text-ink min-[380px]:gap-2 ${className}`}>
       <LogoMark className="h-8 w-auto" />
-      <span className="text-xl leading-none tracking-tight">
+      <span className="text-base leading-none tracking-tight min-[380px]:text-xl">
         Hostel<b className="font-bold text-red">Hunt</b>
       </span>
     </span>
