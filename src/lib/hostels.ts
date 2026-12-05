@@ -141,7 +141,7 @@ export async function getHostel(slug: string): Promise<HostelDetail | null> {
 }
 
 export async function listSimilar(h: HostelDetail, limit = 3): Promise<HostelCard[]> {
-  const all = await listHostels({ amenities: [], available: false, sort: "closest", gender: h.gender });
+  const all = await listHostels({ amenities: [], available: false, sort: "closest", view: "list", gender: h.gender });
   return all.filter((c) => c.id !== h.id).slice(0, limit);
 }
 
