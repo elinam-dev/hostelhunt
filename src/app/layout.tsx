@@ -60,7 +60,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <footer className="border-t border-line bg-sand">
           <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted sm:flex-row sm:justify-between">
-            <p>HostelHunt — hostels near Central University, Miotso.</p>
+            <div className="space-y-2">
+              <p>HostelHunt — hostels near Central University, Miotso.</p>
+              <nav aria-label="Guides" className="flex flex-wrap gap-x-4">
+                <Link href="/guides/first-years" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink">
+                  Guide for first years
+                </Link>
+                <Link href="/guides/what-to-bring" className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink">
+                  What to bring
+                </Link>
+              </nav>
+            </div>
             <p>HostelHunt does not take payments. Always visit before you pay.</p>
           </div>
         </footer>
