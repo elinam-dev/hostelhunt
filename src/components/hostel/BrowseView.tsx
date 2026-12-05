@@ -10,8 +10,13 @@ import { List, Map as MapIcon } from "lucide-react";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
+const PAGE = 20;
+
 export async function BrowseView({ searchParams, basePath }: { searchParams: SP; basePath: string }) {
-  const filters = parseFilters(await searchParams);
+  const params = await searchParams;
+  const filters = parseFilters(params);
+  // How many cards to show; "Show more" raises it by PAGE. Kept in the URL so it works without JS.
+  const n = Math.min(200, Math.max(PAGE, Math.ceil(Number(params.n) / PAGE) * PAGE || PAGE));
   const [hostels, amenities] = await Promise.all([listHostels(filters), listAmenities()]);
 
   return (
@@ -31,15 +36,18 @@ export async function BrowseView({ searchParams, basePath }: { searchParams: SP;
             <NoPin hostels={hostels.filter((h) => h.lat == null || h.lng == null)} />
           </div>
         ) : hostels.length ? (
-          <ul className="hh-results mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {hostels.map((h) => (
-              <li key={h.id} className="flex">
-                <div className="flex w-full">
-                  <HostelCard hostel={h} />
-                </div>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="hh-results mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {hostels.slice(0, n).map((h) => (
+                <li key={h.id} className="flex">
+                  <div className="flex w-full">
+                    <HostelCard hostel={h} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {hostels.length > n && <ShowMore filters={filters} basePath={basePath} n={n} left={hostels.length - n} />}
+          </>
         ) : (
           <div className="hh-results mt-6 rounded-[var(--radius-card)] bg-sand p-8 text-center">
             {filtersToParams({ ...filters, view: "list" }).toString() === "" ? (
@@ -108,6 +116,22 @@ function NoPin({ hostels }: { hostels: HostelCardType[] }) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+function ShowMore({ filters, basePath, n, left }: { filters: Filters; basePath: string; n: number; left: number }) {
+  const qs = filtersToParams(filters);
+  qs.set("n", String(n + PAGE));
+  return (
+    <div className="mt-6 flex justify-center">
+      <Link
+        href={`${basePath}?${qs}`}
+        scroll={false}
+        className="inline-flex min-h-12 items-center rounded-full border border-ink px-6 font-bold hover:bg-sand"
+      >
+        Show more hostels ({left} left)
+      </Link>
     </div>
   );
 }
