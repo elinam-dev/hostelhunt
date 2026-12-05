@@ -19,7 +19,7 @@ function useForm(action: (s: FormState, f: FormData) => Promise<FormState>) {
 }
 
 // Only errors get a text box. Success is shown on the button itself (see SubmitButton).
-function Message({ state }: { state: FormState }) {
+export function Message({ state }: { state: FormState }) {
   return (
     <Grow>
       {state.error && <p role="alert" className="mb-4 rounded-[var(--radius-card)] bg-red-soft p-4 text-red-dark">{state.error}</p>}
@@ -27,10 +27,11 @@ function Message({ state }: { state: FormState }) {
   );
 }
 
-export function SubmitButton({ pending, done, idle, busy, success }: { pending: boolean; done?: number; idle: string; busy: string; success?: string }) {
+export function SubmitButton({ pending, done, idle, busy, success, form }: { pending: boolean; done?: number; idle: string; busy: string; success?: string; form?: string }) {
   return (
     <button
       key={done}
+      form={form}
       disabled={pending}
       data-pending={pending || undefined}
       data-done={done ? true : undefined}

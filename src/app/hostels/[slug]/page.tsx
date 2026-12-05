@@ -14,6 +14,7 @@ import { HostelCard } from "@/components/hostel/HostelCard";
 import { DemoBanner } from "@/components/DemoBanner";
 import { LogoMark } from "@/components/Logo";
 import { SaveButton } from "@/components/hostel/SaveButton";
+import { ReportButton } from "@/components/hostel/ReportButton";
 
 export async function generateMetadata({ params }: PageProps<"/hostels/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -150,6 +151,7 @@ async function HostelContent({ params }: { params: Promise<{ slug: string }> }) 
                 </table>
               </div>
               <p className="mt-2 text-sm text-muted">Prices are set by the hostel. Confirm with the manager and visit before you pay anything.</p>
+              {!usingDemoData && <ReportButton hostelId={hostel.id} slug={hostel.slug} />}
             </section>
 
             {hostel.amenities.length > 0 && (
