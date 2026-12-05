@@ -1,5 +1,6 @@
 import { Suspense } from "react";
-import { BrowseSkeleton, BrowseView } from "@/components/hostel/BrowseView";
+import { LogoLoader } from "@/components/LogoLoader";
+import { BrowseView } from "@/components/hostel/BrowseView";
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
@@ -15,7 +16,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </p>
         </div>
       </section>
-      <Suspense fallback={<BrowseSkeleton />}>
+      <Suspense fallback={<LogoLoader />}>
         <BrowseView searchParams={searchParams} basePath="/" />
       </Suspense>
     </>

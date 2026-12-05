@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { LogoLoader } from "@/components/LogoLoader";
 import { ArrowLeft, BadgeCheck, Check, Footprints, MapPin, Minus } from "lucide-react";
 import { getHostel, listSimilar, usingDemoData } from "@/lib/hostels";
 import { formatGhs, genderLabel, occupancyLabel, photoUrl, updatedLabel, walkLabel } from "@/lib/format";
@@ -31,7 +32,7 @@ const Yes = ({ on }: { on: boolean }) =>
 
 export default function HostelPage({ params }: PageProps<"/hostels/[slug]">) {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-6"><div className="aspect-[3/1] animate-pulse rounded-[var(--radius-card)] bg-sand" /></div>}>
+    <Suspense fallback={<LogoLoader />}>
       <HostelContent params={params} />
     </Suspense>
   );

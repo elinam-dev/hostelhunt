@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BrowseSkeleton, BrowseView } from "@/components/hostel/BrowseView";
+import { LogoLoader } from "@/components/LogoLoader";
+import { BrowseView } from "@/components/hostel/BrowseView";
 
 export const metadata: Metadata = {
   title: "Hostels near Central University Miotso",
@@ -13,7 +14,7 @@ export default function HostelsPage({ searchParams }: PageProps<"/hostels">) {
       <div className="mx-auto max-w-6xl px-4 pt-8">
         <h1 className="text-3xl font-bold tracking-tight">Hostels near Central University, Miotso</h1>
       </div>
-      <Suspense fallback={<BrowseSkeleton />}>
+      <Suspense fallback={<LogoLoader />}>
         <BrowseView searchParams={searchParams} basePath="/hostels" />
       </Suspense>
     </>

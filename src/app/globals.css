@@ -38,3 +38,43 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Page loader: "alternate" plays the drawing forwards, then backwards, forever. */
+.hh-load * {
+  transform-box: fill-box;
+}
+.hh-load-bar {
+  transform-origin: bottom;
+  animation: hh-load-rise 1.5s ease-in-out infinite alternate both;
+}
+.hh-load-bar2 {
+  animation-name: hh-load-rise2;
+}
+.hh-load-roof {
+  stroke-dasharray: 1;
+  animation: hh-load-draw 1.5s linear infinite alternate both;
+}
+.hh-load-window {
+  transform-origin: center;
+  animation: hh-load-pop 1.5s linear infinite alternate both;
+}
+@keyframes hh-load-rise {
+  0%, 4% { transform: scaleY(0); }
+  35%, 100% { transform: none; }
+}
+@keyframes hh-load-rise2 {
+  0%, 12% { transform: scaleY(0); }
+  43%, 100% { transform: none; }
+}
+@keyframes hh-load-draw {
+  0%, 30% { stroke-dashoffset: 1; }
+  72%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes hh-load-pop {
+  0%, 68% { opacity: 0; transform: scale(0.4); }
+  88%, 100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hh-load * { animation: none; }
+}
+

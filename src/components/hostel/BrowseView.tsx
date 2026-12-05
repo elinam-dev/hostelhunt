@@ -7,24 +7,6 @@ import { DemoBanner } from "@/components/DemoBanner";
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 
-export function BrowseSkeleton() {
-  return (
-    <section className="mx-auto max-w-6xl px-4 py-6" aria-busy="true" aria-label="Loading hostels">
-      <div className="h-12 rounded-full bg-sand" />
-      <div className="mt-3 flex gap-2">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-11 w-20 rounded-full bg-sand" />
-        ))}
-      </div>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <li key={i} className="h-80 animate-pulse rounded-[var(--radius-card)] bg-sand" />
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 export async function BrowseView({ searchParams, basePath }: { searchParams: SP; basePath: string }) {
   const filters = parseFilters(await searchParams);
   const [hostels, amenities] = await Promise.all([listHostels(filters), listAmenities()]);
