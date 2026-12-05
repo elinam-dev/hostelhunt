@@ -24,3 +24,20 @@ export function safeNext(next: string | null | undefined): string {
   if (!next || !/^\/(?![/\\])/.test(next) || /[\\\u0000-\u001f]/.test(next)) return "/account";
   return next;
 }
+
+export const REPORT_REASONS = {
+  wrong_price: "Wrong price",
+  full: "Says rooms are free but it's full",
+  contact: "Phone or WhatsApp doesn't work",
+  closed: "Hostel closed or doesn't exist",
+  fake: "Looks fake or a scam",
+  other: "Something else",
+} as const;
+
+export const reportSchema = z
+  .object({
+    hostel_id: z.uuid(),
+    reason: z.enum(Object.keys(REPORT_REASONS) as [keyof typeof REPORT_REASONS], "Choose what's wrong"),
+    details: z.string().trim().max(500, "Keep it under 500 characters").optional().transform((v) => v || null),
+  })
+  .refine((r) => r.reason !== "other" || r.details, { message: "Tell us what's wrong", path: ["details"] });

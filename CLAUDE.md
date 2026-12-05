@@ -33,14 +33,16 @@ Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript, Tailwind v4, Supab
 - `src/lib/hostels.ts` serves the made-up hostels in `src/lib/demo-data.ts`, with a `<DemoBanner />`.
 - Auth is off: the proxy skips its checks and `getProfile()` returns null.
 
-Keep both paths working. Every data function in `src/lib/hostels.ts` branches on this flag.
+Keep both paths working. Every data function in `src/lib/hostels.ts` branches on this flag. Demo reads that feed time-based output ("Updated X days ago") call `await io()` (from `next/cache`) first; without it Next tries to prerender them and errors on `new Date()`.
 
 ### Data access
 - **Server only:** `src/lib/hostels.ts` and `src/lib/auth.ts` import `"server-only"`. Pages call these instead of querying Supabase directly.
 - **Browse list:** reads the `hostel_cards` view, then re-sorts in JS so null prices and walk times sink to the end. The demo path filters with the same `applyFilters()`.
 - **Numbers from Postgres:** `numeric` columns arrive as strings, so convert them with `toNum()`.
 - **Hand-written types:** `src/types/db.ts` is written by hand. Keep it in sync with migrations, or replace it with generated Supabase types.
-- **Filters in the URL:** filters live in the query string (`?gender=female&max=6000`) so a filtered list can be shared. `src/lib/filters.ts` converts between URL and filters (`parseFilters` / `filtersToParams`).
+- **Filters in the URL:** filters live in the query string (`?gender=female&max=6000`) so a filtered list can be shared. `src/lib/filters.ts` converts between URL and filters (`parseFilters` / `filtersToParams`). `view=map` and the page size `n` are in the URL too.
+- **Saved hostels:** stored as slugs in `localStorage` (`src/lib/saved.ts`, `useSaved()`), so saving needs no account. When signed in they are mirrored to the `favourites` table and merged on load (`syncSaved()`, run by the header's `SavedLink`). `/compare?h=a,b,c` takes slugs too.
+- **Map:** `src/components/hostel/HostelMap.tsx` (Leaflet + OpenStreetMap tiles) is loaded through `MapView` with `next/dynamic` and `ssr: false`, so list view never downloads Leaflet. Build pins and popups with DOM nodes, not HTML strings. The campus point is `src/lib/campus.ts`, which must match `supabase/seed.sql`.
 
 ### Cache Components
 `cacheComponents: true` is on (see `next.config.ts`). Anything that reads `cookies()`, `searchParams` or the session must sit inside `<Suspense>`, or the build fails. The pattern used throughout:

@@ -1,6 +1,7 @@
 import type { Gender } from "@/types/db";
 
 export type SortKey = "cheapest" | "closest" | "updated";
+export type View = "list" | "map";
 
 export interface Filters {
   q?: string;
@@ -11,6 +12,7 @@ export interface Filters {
   amenities: string[];
   available: boolean;
   sort: SortKey;
+  view: View;
 }
 
 type Params = Record<string, string | string[] | undefined>;
@@ -34,6 +36,7 @@ export function parseFilters(params: Params): Filters {
     amenities: (one(params.amen) ?? "").split(",").filter(Boolean),
     available: one(params.avail) === "1",
     sort: sort === "closest" || sort === "updated" ? sort : "cheapest",
+    view: one(params.view) === "map" ? "map" : "list",
   };
 }
 
@@ -47,6 +50,7 @@ export function filtersToParams(f: Filters): URLSearchParams {
   if (f.amenities.length) p.set("amen", f.amenities.join(","));
   if (f.available) p.set("avail", "1");
   if (f.sort !== "cheapest") p.set("sort", f.sort);
+  if (f.view === "map") p.set("view", "map");
   return p;
 }
 
