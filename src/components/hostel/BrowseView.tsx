@@ -16,11 +16,11 @@ export async function BrowseView({ searchParams, basePath }: { searchParams: SP;
       {usingDemoData && <DemoBanner />}
       <section className="mx-auto max-w-6xl px-4 py-6">
         <FilterBar key={filtersToParams(filters).toString()} filters={filters} amenities={amenities} />
-        <p className="mt-5 text-sm text-muted" aria-live="polite">
+        <p className="hh-results mt-5 text-sm text-muted" aria-live="polite">
           {hostels.length} hostel{hostels.length === 1 ? "" : "s"} near Central University, Miotso
         </p>
         {hostels.length ? (
-          <ul className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="hh-results mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {hostels.map((h) => (
               <li key={h.id} className="flex">
                 <div className="flex w-full">
@@ -30,7 +30,7 @@ export async function BrowseView({ searchParams, basePath }: { searchParams: SP;
             ))}
           </ul>
         ) : (
-          <div className="mt-6 rounded-[var(--radius-card)] bg-sand p-8 text-center">
+          <div className="hh-results mt-6 rounded-[var(--radius-card)] bg-sand p-8 text-center">
             {filtersToParams(filters).toString() === "" ? (
               <>
                 <p className="text-lg font-bold">Hostels are being added</p>

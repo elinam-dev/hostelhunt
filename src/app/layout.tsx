@@ -44,9 +44,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Logo />
             </Link>
             <nav className="flex items-center gap-1 text-sm">
-              <Link href="/hostels" className="hidden rounded-full px-4 py-2.5 hover:bg-sand sm:inline-flex">
-                Hostels
-              </Link>
               <Link
                 href="/manage/join"
                 className="whitespace-nowrap rounded-full border border-ink px-4 py-2.5 font-medium hover:bg-ink hover:text-paper"

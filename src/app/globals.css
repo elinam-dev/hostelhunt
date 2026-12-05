@@ -78,3 +78,132 @@ body {
   .hh-load * { animation: none; }
 }
 
+/* ---------- Motion ----------
+   Rule of thumb: the more often something is used, the less it moves.
+   Filter chips (tapped all the time) only change colour. Rare moments
+   (saving, sending a link, opening a hostel) get the bigger animations. */
+
+/* Icon crossfade with blur */
+.hh-swap {
+  display: inline-grid;
+}
+.hh-swap > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  transition: opacity 0.22s ease, filter 0.22s ease, transform 0.22s ease;
+}
+.hh-swap > :last-child,
+.hh-swap[data-on] > :first-child {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale(0.6);
+}
+.hh-swap[data-on] > :last-child {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* Box grows to fit new content */
+.hh-grow {
+  overflow: hidden;
+  transition: height 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Submit button: label blurs into "working", then into a green tick with a pulse */
+.hh-submit {
+  position: relative;
+  display: grid;
+  transition: background-color 0.25s ease;
+}
+.hh-submit > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+.hh-submit > .hh-busy,
+.hh-submit > .hh-done,
+.hh-submit[data-pending] > .hh-idle {
+  opacity: 0;
+  filter: blur(4px);
+}
+.hh-submit[data-pending] > .hh-busy {
+  opacity: 1;
+  filter: none;
+}
+.hh-submit[data-done] {
+  animation: hh-success 2.2s ease both;
+}
+.hh-submit[data-done] > .hh-idle {
+  animation: hh-label-out 2.2s ease both;
+}
+.hh-submit[data-done] > .hh-done {
+  animation: hh-label-in 2.2s ease both;
+}
+@keyframes hh-success {
+  0% { background-color: var(--color-red); box-shadow: 0 0 0 0 rgb(21 128 61 / 0.5); transform: none; }
+  12% { background-color: var(--color-success); transform: scale(1.03); }
+  45% { box-shadow: 0 0 0 14px rgb(21 128 61 / 0); transform: none; }
+  80% { background-color: var(--color-success); }
+  100% { background-color: var(--color-red); box-shadow: 0 0 0 0 rgb(21 128 61 / 0); }
+}
+@keyframes hh-label-out {
+  0%, 100% { opacity: 1; filter: none; }
+  10%, 82% { opacity: 0; filter: blur(4px); }
+}
+@keyframes hh-label-in {
+  0%, 100% { opacity: 0; filter: blur(4px); }
+  12%, 80% { opacity: 1; filter: none; }
+}
+
+/* Mask wipe: content is revealed left to right instead of just fading */
+.hh-wipe {
+  animation: hh-wipe 0.6s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.hh-wipe-2 {
+  animation-delay: 0.12s;
+}
+@keyframes hh-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Sheet: slides up; backdrop dims and blurs the page behind it */
+.hh-backdrop {
+  background: rgb(22 24 29 / 0.45);
+  backdrop-filter: blur(3px);
+  animation: hh-fade-in 0.25s ease both;
+}
+.hh-backdrop[data-closing] {
+  animation: hh-fade-out 0.25s ease both;
+}
+.hh-sheet {
+  animation: hh-sheet-in 0.36s cubic-bezier(0.32, 0.72, 0, 1) both;
+  transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.hh-sheet[data-dragging] {
+  transition: none;
+}
+.hh-sheet[data-closing] {
+  animation: hh-sheet-out 0.25s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+@keyframes hh-fade-in { from { opacity: 0; } }
+@keyframes hh-fade-out { to { opacity: 0; } }
+@keyframes hh-sheet-in { from { transform: translateY(100%); } }
+@keyframes hh-sheet-out { to { transform: translateY(100%); } }
+
+/* While new results load, dim the old ones so the eye stays on the controls */
+.hh-results {
+  transition: opacity 0.15s ease;
+}
+section:has([aria-busy="true"]) .hh-results {
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hh-swap > *, .hh-grow, .hh-submit, .hh-submit > span, .hh-sheet, .hh-results { transition: none; }
+  .hh-submit[data-done], .hh-submit[data-done] > *, .hh-wipe, .hh-backdrop, .hh-sheet { animation-duration: 0.01s; }
+}
