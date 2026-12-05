@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import type { Amenity, HostelCard, HostelDetail } from "@/types/db";
 import type { Filters } from "@/lib/filters";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
@@ -79,7 +80,11 @@ export async function listHostels(f: Filters): Promise<HostelCard[]> {
 }
 
 export async function getHostel(slug: string): Promise<HostelDetail | null> {
-  if (!supabaseConfigured) return DEMO_HOSTELS.find((h) => h.slug === slug) ?? null;
+  if (!supabaseConfigured) {
+    // Demo data is in memory, so tell Next the page is per-request (it shows "Updated X days ago").
+    await io();
+    return DEMO_HOSTELS.find((h) => h.slug === slug) ?? null;
+  }
 
   const supabase = await createClient();
   const { data, error } = await supabase
