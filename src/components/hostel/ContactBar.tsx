@@ -38,8 +38,9 @@ export function ContactBar({
       try {
         await navigator.share({ title: text, url });
         return;
-      } catch {
-        // cancelled: fall through to WhatsApp
+      } catch (e) {
+        // Person closed the share menu: do nothing. Other failures use WhatsApp.
+        if (e instanceof DOMException && e.name === "AbortError") return;
       }
     }
     window.open(`https://wa.me/?text=${encodeURIComponent(`${text}: ${url}`)}`, "_blank", "noopener");
